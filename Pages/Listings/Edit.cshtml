@@ -1,0 +1,22 @@
+@page "{id:int}"
+@model RentalPortal.Api.Pages.Listings.EditModel
+@{ ViewData["Title"] = "Muuda kuulutust"; }
+<h1 class="h3 mb-3">Muuda kuulutust</h1>
+<form method="post" class="bg-body p-4 rounded shadow-sm mb-4">
+    <partial name="_Form" for="Input" />
+    <p class="small text-muted mt-2">Aegumine uuendatakse, kui sisestad päevade arvu.</p>
+    <button class="btn btn-primary">Salvesta</button> <a class="btn btn-link" href="/Listings/My">Tagasi</a>
+</form>
+<div class="bg-body p-4 rounded shadow-sm">
+    <h2 class="h5">Pildid (@Model.Listing.Images.Count/10)</h2>
+    <div class="row g-3 mb-3">
+        @foreach (var img in Model.Listing.Images)
+        {
+            <div class="col-6 col-md-3"><img src="@img.Url" class="img-fluid rounded mb-1" alt="" />
+                <form method="post" asp-page-handler="DeleteImage" asp-route-id="@Model.Listing.Id" asp-route-imageId="@img.Id"><button class="btn btn-sm btn-outline-danger">Kustuta</button></form></div>
+        }
+    </div>
+    <form method="post" asp-page-handler="Upload" asp-route-id="@Model.Listing.Id" enctype="multipart/form-data" class="d-flex gap-2 align-items-center flex-wrap">
+        <partial name="_FilePicker" model='"files"' /><button class="btn btn-secondary">Lae üles</button>
+    </form>
+</div>

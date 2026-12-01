@@ -1,0 +1,10 @@
+@page
+@model RentalPortal.Api.Pages.Listings.CreateModel
+@{ ViewData["Title"] = "Lisa kuulutus"; }
+<h1 class="h3 mb-3">Lisa kuulutus</h1>
+<form method="post" enctype="multipart/form-data" class="bg-body p-4 rounded shadow-sm">
+    <partial name="_Form" for="Input" />
+    <div class="mt-3"><label class="form-label">Pildid (JPEG/PNG/WebP, kuni 10 tk, ≤5 MB)</label>
+        <partial name="_FilePicker" model='"Files"' /></div>
+    <button class="btn btn-primary mt-3">Salvesta</button>
+</form>

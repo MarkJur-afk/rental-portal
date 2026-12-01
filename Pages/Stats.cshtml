@@ -1,0 +1,14 @@
+@page
+@model StatsModel
+@{ ViewData["Title"] = "Hinnad"; var max = Model.Items.Count == 0 ? 1 : Model.Items.Max(i => i.AvgPricePerM2); }
+<h1 class="h3 mb-3">Keskmine üürihind €/m² linnaosade kaupa</h1>
+<div class="bg-body p-3 rounded shadow-sm"><table class="table align-middle mb-0">
+    <thead><tr><th>Linnaosa</th><th style="width:50%">€/m²</th><th>Keskmine hind</th><th>Kuulutusi</th></tr></thead><tbody>
+    @foreach (var s in Model.Items)
+    {
+        <tr><td>@s.District <small class="text-muted">@s.City</small></td>
+            <td><div class="d-flex align-items-center gap-2"><div class="bar" style="width:@((int)(s.AvgPricePerM2 / max * 100))%"></div><strong>@s.AvgPricePerM2.ToString("0.00")</strong></div></td>
+            <td>@s.AvgPrice.ToString("0") €</td><td>@s.Count</td></tr>
+    }
+    @if (Model.Items.Count == 0) { <tr><td colspan="4" class="text-muted">Andmeid pole.</td></tr> }
+</tbody></table></div>

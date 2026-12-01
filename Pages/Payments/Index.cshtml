@@ -1,0 +1,27 @@
+@page
+@model RentalPortal.Api.Pages.Payments.IndexModel
+@{ ViewData["Title"] = Model.IsLandlord ? "Laekumised" : "Minu üürid ja tšekid"; }
+<h1 class="h3 mb-3">@(Model.IsLandlord ? "Laekumised üürilt" : Model.IsAdmin ? "Kõik maksed" : "Minu üürid ja tšekid")</h1>
+@if (Model.Revenue is { } r)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Üürimakseid</div><div class="h3 mb-0">@r.Rentals</div></div></div>
+        <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Makstud kokku</div><div class="h3 mb-0">@r.Total.ToString("0.00") €</div></div></div>
+        <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Uue kasutaja soodustused</div><div class="h3 mb-0">@r.Discounts.ToString("0.00") €</div></div></div>
+    </div>
+}
+<div class="table-responsive bg-body rounded shadow-sm"><table class="table align-middle mb-0">
+    <thead><tr><th>Tšekk</th><th>Kuupäev</th><th>Korter</th>@if (Model.IsAdmin || Model.IsLandlord) { <th>Üürnik</th> }@if (!Model.IsLandlord) { <th>Üürileandja</th> }<th>Periood</th><th class="text-end">Summa</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var p in Model.Items)
+    {
+        <tr><td><strong>@p.ReceiptNumber</strong></td><td>@p.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+            <td>@p.ListingTitle<div class="small text-muted">@p.ListingAddress</div></td>
+            @if (Model.IsAdmin || Model.IsLandlord) { <td>@p.TenantName<div class="small text-muted">@p.TenantEmail</div></td> }
+            @if (!Model.IsLandlord) { <td>@p.LandlordName</td> }
+            <td>@p.StartDate.ToString("dd.MM.yyyy") – @p.EndDate.ToString("dd.MM.yyyy")<div class="small text-muted">@p.Months kuud</div></td>
+            <td class="text-end">@p.Amount.ToString("0.00") €</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/Payments/Receipt/@p.Id">Tšekk</a></td></tr>
+    }
+    @if (Model.Items.Count == 0) { <tr><td colspan="8" class="text-muted">Makseid veel pole.</td></tr> }
+    </tbody></table></div>

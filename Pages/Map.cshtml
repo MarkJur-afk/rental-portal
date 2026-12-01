@@ -1,0 +1,15 @@
+@page
+@model MapModel
+@{ ViewData["Title"] = "Kaart"; }
+<h1 class="h3 mb-3">Kuulutused kaardil</h1>
+<div id="map"></div>
+@section Scripts {
+<script>
+    const pts = @Html.Raw(Model.PointsJson);
+    const map = L.map('map').setView([59.437, 24.7536], 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+    function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+    pts.forEach(p => L.marker([p.lat, p.lng]).addTo(map).bindPopup(
+        `<strong><a href="/Listings/Details/${p.id}">${esc(p.title)}</a></strong><br>${esc(p.district)}<br>${p.price} € · ${p.rooms} tuba · ${p.areaM2} m²`));
+</script>
+}

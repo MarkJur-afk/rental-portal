@@ -1,0 +1,13 @@
+@page
+@model RentalPortal.Api.Pages.Account.LoginModel
+@{ ViewData["Title"] = "Logi sisse"; }
+<div class="row justify-content-center"><div class="col-md-5">
+<h1 class="h3 mb-3">Logi sisse</h1>
+<form method="post" class="bg-body p-4 rounded shadow-sm">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label class="form-label">E-post</label><input class="form-control" asp-for="Email" autocomplete="username" /></div>
+    <div class="mb-3"><label class="form-label">Parool</label><input class="form-control" asp-for="Password" autocomplete="current-password" /></div>
+    <button class="btn btn-primary">Logi sisse</button>
+</form>
+<p class="small text-muted mt-3">Demo: landlord@portal.local / seeker@portal.local (Demo123!), admin@portal.local (Admin123!)</p>
+</div></div>

@@ -1,0 +1,28 @@
+@model ListingDto
+@{
+    var favs = ViewData["Favs"] as HashSet<int>; var canFav = favs is not null;
+    var disc = (ViewData["Disc"] as Dictionary<int, int>)?.GetValueOrDefault(Model.Id) ?? 0;
+}
+<div class="@(ViewData["Col"] as string ?? "col-md-6 col-lg-4")">
+    <div class="card h-100 shadow-sm">
+        <div class="ph">
+            @if (Model.Images.Count > 0) { <img class="card-img-top thumb" src="@Model.Images[0].Url" alt="" loading="lazy" /> }
+            else { <div class="card-img-top thumb d-flex align-items-center justify-content-center text-muted">pilt puudub</div> }
+            @if (disc >= 5) { <span class="hot-badge">🔥 −@disc%</span> }
+            <span class="price-tag">@Model.Price.ToString("#,0") €</span>
+        </div>
+        <div class="card-body">
+            <div class="eyebrow mb-1">@Model.District · @Model.Address</div>
+            <h5 class="card-title"><a class="text-decoration-none" href="/Listings/Details/@Model.Id">@Model.Title</a></h5>
+            <p class="mb-1">@Model.Rooms tuba · @Model.AreaM2.ToString("0.#") m² · <small>@Model.PricePerM2.ToString("0.0") €/m²</small></p>
+        </div>
+        @if (canFav)
+        {
+            <div class="card-footer bg-body">
+                <form method="post" asp-page-handler="Favorite" asp-route-id="@Model.Id" asp-route-add="@(!favs!.Contains(Model.Id))">
+                    <button class="btn btn-sm @(favs!.Contains(Model.Id) ? "btn-danger" : "btn-outline-danger")">@(favs.Contains(Model.Id) ? "♥ Eemalda lemmikutest" : "♡ Lemmikuks")</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>

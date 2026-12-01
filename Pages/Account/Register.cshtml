@@ -1,0 +1,14 @@
+@page
+@model RentalPortal.Api.Pages.Account.RegisterModel
+@{ ViewData["Title"] = "Registreeru"; }
+<div class="row justify-content-center"><div class="col-md-5">
+<h1 class="h3 mb-3">Registreeru</h1>
+<form method="post" class="bg-body p-4 rounded shadow-sm">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label class="form-label">Nimi</label><input class="form-control" asp-for="DisplayName" /></div>
+    <div class="mb-3"><label class="form-label">E-post</label><input class="form-control" asp-for="Email" /></div>
+    <div class="mb-3"><label class="form-label">Parool (min 6)</label><input class="form-control" asp-for="Password" /></div>
+    <div class="mb-3"><label class="form-label">Olen</label>
+        <select class="form-select" asp-for="Role"><option value="Seeker">Otsija (üürnik)</option><option value="Landlord">Üürileandja</option></select></div>
+    <button class="btn btn-primary">Registreeru</button>
+</form></div></div>

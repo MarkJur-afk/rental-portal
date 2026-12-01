@@ -1,0 +1,32 @@
+@page "{id:int}"
+@model RentalPortal.Api.Pages.Payments.ReceiptModel
+@{ ViewData["Title"] = "Tšekk"; var p = Model.Payment; }
+<div class="receipt card p-4 mx-auto" style="max-width:600px">
+    <div class="d-flex justify-content-between align-items-start">
+        <div><div class="h4 mb-0">Üürikorterid</div><div class="small text-muted">Üürikorterite portaal (õppeprojekt)</div></div>
+        <div class="text-end"><div class="text-muted small">Tšekk</div><strong>@p.ReceiptNumber</strong></div>
+    </div>
+    <hr />
+    <div class="row g-2 mb-3">
+        <div class="col-6"><div class="small text-muted">Kuupäev</div>@p.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+        <div class="col-6"><div class="small text-muted">Makseviis</div>@p.Method</div>
+        <div class="col-6"><div class="small text-muted">Üürnik</div>@p.TenantName<div class="small text-muted">@p.TenantEmail</div></div>
+        <div class="col-6"><div class="small text-muted">Üürileandja</div>@p.LandlordName</div>
+    </div>
+    <div class="mb-3"><div class="small text-muted">Korter</div><strong>@p.ListingTitle</strong><div class="small text-muted">@p.ListingAddress</div></div>
+    <div class="mb-3"><div class="small text-muted">Üüriperiood</div>@p.StartDate.ToString("dd.MM.yyyy") – @p.EndDate.ToString("dd.MM.yyyy") (@p.Months kuud)</div>
+    <table class="table mb-3">
+        <thead><tr><th>Kirjeldus</th><th class="text-end">Summa</th></tr></thead>
+        <tbody>
+            <tr><td>Üür @p.MonthlyRent.ToString("0.00") € × @p.Months kuud</td><td class="text-end">@((p.MonthlyRent * p.Months).ToString("0.00")) €</td></tr>
+            @if (p.DiscountAmount > 0) { <tr class="text-success"><td>🎁 Uue kasutaja soodustus</td><td class="text-end">−@p.DiscountAmount.ToString("0.00") €</td></tr> }
+            <tr class="fw-bold"><td>Kokku</td><td class="text-end">@p.Amount.ToString("0.00") €</td></tr>
+        </tbody>
+    </table>
+    <div class="mb-3"><span class="badge bg-success">Makstud</span></div>
+    <div class="d-print-none d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Prindi / salvesta PDF</button>
+        @if (p.ListingId is int lid) { <a class="btn btn-outline-secondary" href="/Listings/Details/@lid">Vaata kuulutust</a> }
+        <a class="btn btn-link" href="/Payments">Kõik tšekid</a>
+    </div>
+</div>

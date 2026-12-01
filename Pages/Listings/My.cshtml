@@ -1,0 +1,51 @@
+@page
+@model RentalPortal.Api.Pages.Listings.MyModel
+@{ ViewData["Title"] = "Minu kuulutused"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Minu kuulutused</h1>
+    <span id="wsState" class="badge bg-secondary">WebSocket: ühendan…</span></div>
+<div class="table-responsive bg-body rounded shadow-sm mb-4"><table class="table align-middle mb-0">
+    <thead><tr><th>Pealkiri</th><th>Hind</th><th>Tube</th><th>Aegub</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var l in Model.Items)
+    {
+        <tr><td><a href="/Listings/Details/@l.Id">@l.Title</a>@if (l.IsRented) { <span class="badge bg-success ms-2">Üüritud</span> }</td><td>@l.Price.ToString("0") €</td><td>@l.Rooms</td><td>@l.ExpiresAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/Listings/Edit/@l.Id">Muuda</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@l.Id" class="d-inline" onsubmit="return confirm('Kustutada?')"><button class="btn btn-sm btn-outline-danger">Kustuta</button></form></td></tr>
+    }
+    @if (Model.Items.Count == 0) { <tr><td colspan="5" class="text-muted">Kuulutusi pole.</td></tr> }
+    </tbody></table></div>
+
+<h2 class="h5">Saabunud päringud</h2>
+<div id="inq" class="list-group mb-4">
+    @foreach (var i in Model.Inquiries)
+    {
+        <div class="list-group-item"><div class="d-flex justify-content-between"><strong>@i.SeekerName</strong><small class="text-muted">@i.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small></div>
+            <div class="small text-muted">@i.ListingTitle · @i.SeekerEmail @(string.IsNullOrEmpty(i.ContactPhone) ? "" : "· " + i.ContactPhone)</div><div>@i.Message</div></div>
+    }
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="toast" class="toast text-bg-success"><div class="toast-body" id="toastBody"></div></div></div>
+
+@section Scripts {
+<script>
+    const token = '@Model.WsToken';
+    const state = document.getElementById('wsState');
+    function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+    function connect() {
+        const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+        const ws = new WebSocket(`${proto}://${location.host}/ws/inquiries?access_token=${encodeURIComponent(token)}`);
+        ws.onopen = () => { state.textContent = 'WebSocket: ühendatud'; state.className = 'badge bg-success'; };
+        ws.onclose = () => { state.textContent = 'WebSocket: katkes, proovin uuesti…'; state.className = 'badge bg-warning text-dark'; setTimeout(connect, 5000); };
+        ws.onmessage = ev => {
+            const msg = JSON.parse(ev.data);
+            if (msg.type !== 'InquiryReceived') return;
+            const i = msg.data;
+            document.getElementById('inq').insertAdjacentHTML('afterbegin',
+                `<div class="list-group-item list-group-item-success"><div class="d-flex justify-content-between"><strong>${esc(i.seekerName)}</strong><small>just nüüd</small></div>
+                 <div class="small text-muted">${esc(i.listingTitle)} · ${esc(i.seekerEmail)} ${i.contactPhone ? '· ' + esc(i.contactPhone) : ''}</div><div>${esc(i.message)}</div></div>`);
+            document.getElementById('toastBody').textContent = `Uus päring: ${i.seekerName} – ${i.listingTitle}`;
+            bootstrap.Toast.getOrCreateInstance(document.getElementById('toast')).show();
+        };
+    }
+    connect();
+</script>
+}

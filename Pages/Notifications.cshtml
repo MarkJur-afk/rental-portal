@@ -1,0 +1,13 @@
+@page
+@model NotificationsModel
+@{ ViewData["Title"] = "Teated"; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Teated</h1>
+<form method="post" asp-page-handler="ReadAll"><button class="btn btn-sm btn-outline-secondary">Märgi loetuks</button></form></div>
+<div class="list-group">
+    @foreach (var n in Model.Items)
+    {
+        <a class="list-group-item list-group-item-action @(n.IsRead ? "" : "fw-bold")" href="@(n.ListingId is null ? "#" : "/Listings/Details/" + n.ListingId)">
+            @n.Message <small class="text-muted float-end">@n.CreatedAt.ToLocalTime().ToString("dd.MM HH:mm")</small></a>
+    }
+    @if (Model.Items.Count == 0) { <div class="alert alert-info">Teateid pole.</div> }
+</div>

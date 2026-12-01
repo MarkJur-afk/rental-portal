@@ -1,0 +1,78 @@
+@page "{id:int}"
+@model RentalPortal.Api.Pages.Listings.DetailsModel
+@{ var l = Model.Listing; ViewData["Title"] = l.Title; }
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h1 class="h3">@l.Title</h1>
+        <p class="text-muted">@l.City, @l.District, @l.Address</p>
+        @if (l.Images.Count > 0)
+        {
+            <div id="gal" class="carousel slide mb-3" data-bs-ride="false">
+                <div class="carousel-inner rounded">
+                    @for (var i = 0; i < l.Images.Count; i++)
+                    {
+                        <div class="carousel-item @(i == 0 ? "active" : "")"><img src="@l.Images[i].Url" class="d-block w-100" style="max-height:440px;object-fit:cover" alt="" /></div>
+                    }
+                </div>
+                @if (l.Images.Count > 1)
+                {
+                    <button class="carousel-control-prev" data-bs-target="#gal" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+                    <button class="carousel-control-next" data-bs-target="#gal" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+                }
+            </div>
+        }
+        <p style="white-space:pre-line">@l.Description</p>
+        @if (l.Latitude is not null && l.Longitude is not null) { <div id="pick" data-lat="@l.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@l.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture)"></div> }
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3"><div class="card-body">
+            <div class="display-6">@l.Price.ToString("0") €<small class="fs-6 text-muted"> / kuu</small></div>
+            <ul class="list-unstyled mb-3">
+                <li>Tube: <strong>@l.Rooms</strong></li><li>Pindala: <strong>@l.AreaM2.ToString("0.#") m²</strong></li>
+                <li>Hind m² kohta: <strong>@l.PricePerM2.ToString("0.0") €</strong></li>
+                <li>Üürileandja: @l.LandlordName</li><li>Aktiivne kuni: @l.ExpiresAt.ToLocalTime().ToString("dd.MM.yyyy")</li>
+            </ul>
+            @if (l.IsRented)
+            {
+                <div class="alert alert-success mb-3">🔑 Üüritud</div>
+            }
+            else if (User.IsInRole("Seeker"))
+            {
+                <a class="btn btn-primary btn-lg w-100 mb-2" href="/Payments/Checkout/@l.Id">🔑 Rendi korter</a>
+            }
+            @if (User.IsInRole("Seeker"))
+            {
+                <form method="post" asp-page-handler="Favorite" asp-route-id="@l.Id" asp-route-add="@(!Model.IsFavorite)">
+                    <button class="btn @(Model.IsFavorite ? "btn-danger" : "btn-outline-danger")">@(Model.IsFavorite ? "♥ Eemalda lemmikutest" : "♡ Lisa lemmikutesse")</button>
+                </form>
+            }
+        </div></div>
+        @if (User.IsInRole("Seeker"))
+        {
+            <div class="card shadow-sm"><div class="card-body">
+                <h2 class="h5">Saada päring</h2>
+                <form method="post" asp-page-handler="Inquiry" asp-route-id="@l.Id">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-2"><label class="form-label">Sõnum</label><textarea class="form-control" asp-for="Inquiry.Message" rows="4"></textarea><span class="text-danger" asp-validation-for="Inquiry.Message"></span></div>
+                    <div class="mb-2"><label class="form-label">Telefon (valikuline)</label><input class="form-control" asp-for="Inquiry.ContactPhone" /></div>
+                    <button class="btn btn-primary">Saada</button>
+                </form>
+            </div></div>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <div class="alert alert-info">Päringu saatmiseks <a href="/Account/Login?returnUrl=@Uri.EscapeDataString("/Listings/Details/" + l.Id)">logi sisse</a> otsijana.</div>
+        }
+    </div>
+</div>
+@section Scripts {
+<script>
+    const el = document.getElementById('pick');
+    if (el) {
+        const p = [parseFloat(el.dataset.lat), parseFloat(el.dataset.lng)];
+        const m = L.map('pick').setView(p, 15);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(m);
+        L.marker(p).addTo(m);
+    }
+</script>
+}

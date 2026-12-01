@@ -1,0 +1,72 @@
+@model ListingRequest
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-12"><label class="form-label">Pealkiri</label><input class="form-control" asp-for="Title" /><span class="text-danger" asp-validation-for="Title"></span></div>
+    <div class="col-md-4"><label class="form-label">Linn</label><input class="form-control" asp-for="City" /></div>
+    <div class="col-md-4"><label class="form-label">Linnaosa</label><input class="form-control" asp-for="District" list="dl" /><span class="text-danger" asp-validation-for="District"></span>
+        <datalist id="dl"><option>Kesklinn</option><option>Kristiine</option><option>Mustamäe</option><option>Lasnamäe</option><option>Põhja-Tallinn</option><option>Pirita</option><option>Nõmme</option><option>Haabersti</option></datalist></div>
+    <div class="col-md-4"><label class="form-label">Aadress</label><input class="form-control" asp-for="Address" /><span class="text-danger" asp-validation-for="Address"></span></div>
+    <div class="col-md-3"><label class="form-label">Hind (€/kuu)</label><input class="form-control" asp-for="Price" type="number" step="1" /><span class="text-danger" asp-validation-for="Price"></span></div>
+    <div class="col-md-3"><label class="form-label">Tube</label><input class="form-control" asp-for="Rooms" type="number" /><span class="text-danger" asp-validation-for="Rooms"></span></div>
+    <div class="col-md-3"><label class="form-label">Pindala (m²)</label><input class="form-control" asp-for="AreaM2" type="number" step="0.1" /><span class="text-danger" asp-validation-for="AreaM2"></span></div>
+    <div class="col-md-3"><label class="form-label">Aktiivne (päeva)</label><input class="form-control" asp-for="DaysActive" type="number" placeholder="30" /></div>
+    <div class="col-md-3"><label class="form-label">Korrus</label><input class="form-control" asp-for="Floor" type="number" /></div>
+    <div class="col-md-3"><label class="form-label">Korruseid kokku</label><input class="form-control" asp-for="TotalFloors" type="number" /></div>
+    <div class="col-md-3"><label class="form-label">Ehitusaasta</label><input class="form-control" asp-for="BuildYear" type="number" /><span class="text-danger" asp-validation-for="BuildYear"></span></div>
+    <div class="col-md-3"><label class="form-label">Energiaklass</label><select class="form-select" asp-for="EnergyClass"><option value="">–</option>@foreach (var c in "ABCDEFGH") { <option>@c</option> }</select></div>
+    <div class="col-12"><label class="form-label">Kirjeldus</label><textarea class="form-control" asp-for="Description" rows="5"></textarea></div>
+    <div class="col-12">
+        <label class="form-label">Asukoht kaardil (leitakse aadressi järgi, vajadusel klõpsa või lohista)</label>
+        <div class="d-flex gap-2 mb-2 align-items-center flex-wrap">
+            <button type="button" id="geoBtn" class="btn btn-outline-secondary btn-sm">Leia aadressi järgi</button>
+            <span id="geoMsg" class="small text-muted"></span>
+        </div>
+        <div id="pick"></div>
+        <input type="hidden" asp-for="Latitude" /><input type="hidden" asp-for="Longitude" /><span class="text-danger" asp-validation-for="Latitude"></span><span class="text-danger" asp-validation-for="Longitude"></span>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const f = n => document.querySelector('[name$="' + n + '"]');
+        const lat = f('Latitude'), lng = f('Longitude'), addr = f('Address'), city = f('City'), msg = document.getElementById('geoMsg');
+        const num = v => parseFloat((v || '').replace(',', '.'));
+        const has = lat.value && lng.value;
+        const map = L.map('pick').setView(has ? [num(lat.value), num(lng.value)] : [59.437, 24.7536], has ? 16 : 11);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+        let mk = null;
+        function put(la, ln, zoom) {
+            if (mk) mk.setLatLng([la, ln]);
+            else {
+                mk = L.marker([la, ln], { draggable: true }).addTo(map);
+                mk.on('dragend', () => { const p = mk.getLatLng(); lat.value = p.lat.toFixed(6); lng.value = p.lng.toFixed(6); });
+            }
+            lat.value = la.toFixed(6); lng.value = ln.toFixed(6);
+            if (zoom) map.setView([la, ln], 16);
+        }
+        if (has) put(num(lat.value), num(lng.value), false);
+        map.on('click', e => put(e.latlng.lat, e.latlng.lng, false));
+        setTimeout(() => map.invalidateSize(), 200);
+
+        async function lookup(q) {
+            const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ee&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'et' } });
+            return r.ok ? r.json() : [];
+        }
+        async function geocode() {
+            const a = (addr.value || '').trim();
+            if (!a) { msg.textContent = ''; return; }
+            msg.textContent = 'Otsin…';
+            try {
+                const c = (city.value || 'Tallinn').trim();
+                let res = await lookup(a + ', ' + c + ', Estonia');
+                if (!res.length) res = await lookup(a + ', Estonia');
+                if (!res.length) { msg.textContent = 'Aadressi ei leitud – klõpsa kaardil'; return; }
+                put(parseFloat(res[0].lat), parseFloat(res[0].lon), true);
+                msg.textContent = 'Asukoht leitud: ' + res[0].display_name.split(',').slice(0, 3).join(',');
+            } catch { msg.textContent = 'Aadressi otsing ebaõnnestus – klõpsa kaardil'; }
+        }
+        let t; const later = () => { clearTimeout(t); t = setTimeout(geocode, 700); };
+        [addr, city].forEach(el => { el.addEventListener('change', later); });
+        document.getElementById('geoBtn').addEventListener('click', geocode);
+        if (!has && addr.value.trim()) geocode();
+    });
+</script>

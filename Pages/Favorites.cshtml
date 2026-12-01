@@ -1,0 +1,8 @@
+@page
+@model FavoritesModel
+@{ ViewData["Title"] = "Lemmikud"; ViewData["Favs"] = Model.Favs; }
+<h1 class="h3 mb-3">Lemmikud</h1>
+<div class="row g-3">
+    @foreach (var l in Model.Items) { <partial name="_ListingCard" model="l" view-data="ViewData" /> }
+    @if (Model.Items.Count == 0) { <div class="col-12"><div class="alert alert-info">Lemmikuid pole veel.</div></div> }
+</div>

@@ -1,0 +1,17 @@
+@* Multi-file picker whose texts follow the site language (the native input text follows the browser language). Model = field name. *@
+@model string
+@{ var id = "fp_" + Model; }
+<div class="file-pick">
+    <label class="btn btn-outline-secondary mb-0" for="@id">Vali failid</label>
+    <input type="file" id="@id" name="@Model" multiple accept="image/jpeg,image/png,image/webp" />
+    <span id="@(id)_txt" class="text-muted">Faili pole valitud</span>
+</div>
+<script>
+    (function () {
+        const inp = document.getElementById('@id'), txt = document.getElementById('@(id)_txt');
+        inp.addEventListener('change', () => {
+            txt.textContent = inp.files.length === 0 ? 'Faili pole valitud'
+                : inp.files.length === 1 ? inp.files[0].name : inp.files.length + ' faili valitud';
+        });
+    })();
+</script>

@@ -1,0 +1,26 @@
+@page
+@model SavedSearchesModel
+@{ ViewData["Title"] = "Salvestatud otsingud"; }
+<h1 class="h3 mb-3">Salvestatud otsingud</h1>
+<p class="text-muted">Taustateenus kontrollib neid iga tunni järel ja saadab teate uute kuulutuste kohta.</p>
+<div class="table-responsive bg-body rounded shadow-sm mb-4"><table class="table mb-0 align-middle">
+    <thead><tr><th>Nimi</th><th>Hind</th><th>Tube</th><th>Linnaosa</th><th>Viimati teavitatud</th><th></th></tr></thead><tbody>
+    @foreach (var s in Model.Items)
+    {
+        <tr><td>@s.Name</td><td>@(s.MinPrice?.ToString("0") ?? "…") – @(s.MaxPrice?.ToString("0") ?? "…") €</td><td>@(s.Rooms?.ToString() ?? "kõik")</td><td>@(s.District ?? "kõik")</td>
+            <td>@s.LastNotifiedAt.ToLocalTime().ToString("dd.MM HH:mm")</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/Listings?MinPrice=@s.MinPrice&MaxPrice=@s.MaxPrice&Rooms=@s.Rooms&District=@s.District">Ava</a>
+            <form class="d-inline" method="post" asp-page-handler="Delete" asp-route-id="@s.Id"><button class="btn btn-sm btn-outline-danger">Kustuta</button></form></td></tr>
+    }
+    @if (Model.Items.Count == 0) { <tr><td colspan="6" class="text-muted">Pole veel.</td></tr> }
+</tbody></table></div>
+<form method="post" asp-page-handler="Create" class="bg-body p-3 rounded shadow-sm"><h2 class="h5">Uus otsing</h2>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-2">
+        <div class="col-md-3"><input class="form-control" asp-for="Input.Name" placeholder="Nimi" /></div>
+        <div class="col-md-2"><input class="form-control" asp-for="Input.MinPrice" placeholder="Hind alates" type="number" /></div>
+        <div class="col-md-2"><input class="form-control" asp-for="Input.MaxPrice" placeholder="Hind kuni" type="number" /></div>
+        <div class="col-md-2"><input class="form-control" asp-for="Input.Rooms" placeholder="Tube" type="number" /></div>
+        <div class="col-md-2"><select class="form-select" asp-for="Input.District"><option value="">Kõik linnaosad</option>@foreach (var d in Model.Districts) { <option>@d</option> }</select></div>
+        <div class="col-md-1"><button class="btn btn-primary w-100">+</button></div>
+    </div></form>

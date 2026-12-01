@@ -1,0 +1,62 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Kuumad pakkumised";
+    ViewData["Favs"] = Model.Favs;
+    ViewData["Disc"] = Model.Discounts;
+    ViewData["Col"] = "col-6 col-lg-3";
+}
+<section class="hero-home">
+    <div>
+        <h1>🔥 Kuumad pakkumised</h1>
+        <p class="lead mb-3">Kõige kuumemad üüripakkumised Tallinnas ühes kohas</p>
+        <form method="get" action="/Listings" class="quick-search">
+            <select class="form-select" name="District"><option value="">Linnaosa</option>@foreach (var d in Model.DistrictNames) { <option>@d</option> }</select>
+            <select class="form-select" name="Rooms"><option value="">Tubade arv</option>@for (var i = 1; i <= 5; i++) { <option>@i</option> }</select>
+            <input class="form-control" name="MaxPrice" type="number" min="0" placeholder="Hind kuni (€)" />
+            <button class="btn btn-primary">Otsi</button>
+        </form>
+    </div>
+    <span class="burst big">@Model.Total kuulutust</span>
+</section>
+
+@if (Model.Deal is { } d0)
+{
+    <section class="deal">
+        <a class="deal-img" href="/Listings/Details/@d0.Id"><img src="@d0.Images[0].Url" alt="@d0.Title" /><span class="hot-badge">🔥 −@Model.Discounts[d0.Id]%</span></a>
+        <div class="deal-body">
+            <span class="sticker">Päeva pakkumine</span>
+            <h2 class="mt-3">@d0.Title</h2>
+            <div class="text-muted mb-2">@d0.District · @d0.Address</div>
+            <div class="deal-price">@d0.Price.ToString("#,0") € <small>/ kuu</small></div>
+            <div class="mb-3">@d0.Rooms tuba · @d0.AreaM2.ToString("0.#") m² · @d0.PricePerM2.ToString("0.0") €/m² <span class="text-muted">— odavam kui piirkonna keskmine</span></div>
+            <a class="btn btn-primary" href="/Listings/Details/@d0.Id">Tutvu pakkumisega →</a>
+        </div>
+    </section>
+}
+
+<div class="rail-head"><h2>🔥 Kuumad pakkumised</h2><a href="/Listings?Sort=ppm2Asc">Vaata kõiki →</a></div>
+<div class="row g-3">@foreach (var l in Model.Hot) { <partial name="_ListingCard" model="l" view-data="ViewData" /> }</div>
+
+<div class="rail-head"><h2>Soodsaimad</h2><a href="/Listings?Sort=priceAsc">Vaata kõiki →</a></div>
+<div class="row g-3">@foreach (var l in Model.Cheapest) { <partial name="_ListingCard" model="l" view-data="ViewData" /> }</div>
+
+<div class="rail-head"><h2>Uued kuulutused</h2><a href="/Listings">Vaata kõiki →</a></div>
+<div class="row g-3">@foreach (var l in Model.Newest) { <partial name="_ListingCard" model="l" view-data="ViewData" /> }</div>
+
+<div class="rail-head"><h2>Luksuskorterid</h2><a href="/Listings?Sort=priceDesc">Vaata kõiki →</a></div>
+<div class="row g-3">@foreach (var l in Model.Luxury) { <partial name="_ListingCard" model="l" view-data="ViewData" /> }</div>
+
+<div class="rail-head"><h2>Linnaosad</h2><a href="/Stats">Hinnad €/m² →</a></div>
+<div class="row g-3">
+    @foreach (var d in Model.Districts.OrderByDescending(x => x.Count))
+    {
+        <div class="col-6 col-md-4 col-lg-3"><a class="dist-tile" href="/Listings?District=@Uri.EscapeDataString(d.District)">
+            <b>@d.District</b><span>@d.Count kuulutust · Ø @d.AvgPricePerM2.ToString("0.0") €/m²</span></a></div>
+    }
+</div>
+
+<div class="cta-band">
+    <div><h3>Üürileandja? Lisa kuulutus mõne minutiga</h3><span>Pildid, hind ja asukoht kaardil – päringud jõuavad sinuni reaalajas.</span></div>
+    <a class="btn btn-primary" href="/Listings/Create">Lisa kuulutus</a>
+</div>

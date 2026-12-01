@@ -1,0 +1,54 @@
+@page
+@model RentalPortal.Api.Pages.Listings.IndexModel
+@{ ViewData["Title"] = "Kuulutused"; ViewData["Favs"] = Model.Favs; }
+<div class="page-head"><h1>Üürikorterid</h1><span class="burst">@Model.Result.Total kuulutust</span></div>
+<form method="get" class="row g-2 mb-4 bg-body p-3 rounded shadow-sm">
+    <div class="col-6 col-md-2"><label class="form-label small">Hind alates (€)</label><input class="form-control" name="MinPrice" type="number" step="1" value="@Model.MinPrice" /></div>
+    <div class="col-6 col-md-2"><label class="form-label small">Hind kuni (€)</label><input class="form-control" name="MaxPrice" type="number" step="1" value="@Model.MaxPrice" /></div>
+    <div class="col-6 col-md-2"><label class="form-label small">Tubade arv</label>
+        <select class="form-select" name="Rooms"><option value="">Kõik</option>
+            @for (var i = 1; i <= 5; i++) { <option value="@i" selected="@(Model.Rooms == i)">@i</option> }
+        </select></div>
+    <div class="col-6 col-md-2"><label class="form-label small">Sorteeri</label>
+        <select class="form-select" name="Sort">
+            @foreach (var (v, t) in new[] { ("", "Uuemad enne"), ("priceAsc", "Hind kasvav"), ("priceDesc", "Hind kahanev"), ("areaDesc", "Suurem pind"), ("ppm2Asc", "Odavam €/m²") })
+            { <option value="@v" selected="@((Model.Sort ?? "") == v)">@t</option> }
+        </select></div>
+    <div class="col-6 col-md-2"><label class="form-label small">Linnaosa</label>
+        <select class="form-select" name="District"><option value="">Kõik</option>
+            @foreach (var d in Model.Districts) { <option value="@d" selected="@(Model.District == d)">@d</option> }
+        </select></div>
+    <div class="col-12 col-md-2 d-flex align-items-end gap-2">
+        <button class="btn btn-primary">Otsi</button><a class="btn btn-outline-secondary" href="/Listings">Tühjenda</a>
+    </div>
+</form>
+
+@if (User.IsInRole("Seeker"))
+{
+    <form method="post" asp-page-handler="SaveSearch" class="row g-2 mb-3">
+        <input type="hidden" name="MinPrice" value="@Model.MinPrice" /><input type="hidden" name="MaxPrice" value="@Model.MaxPrice" />
+        <input type="hidden" name="Rooms" value="@Model.Rooms" /><input type="hidden" name="District" value="@Model.District" />
+        <div class="col-auto"><input class="form-control form-control-sm" name="name" placeholder="Otsingu nimi" /></div>
+        <div class="col-auto"><button class="btn btn-sm btn-outline-primary">🔔 Salvesta see otsing</button></div>
+    </form>
+}
+
+<p class="text-muted">Leitud: @Model.Result.Total</p>
+<div class="row g-3">
+    @foreach (var l in Model.Result.Items) { <partial name="_ListingCard" model="l" view-data="ViewData" /> }
+    @if (Model.Result.Items.Count == 0) { <div class="col-12"><div class="alert alert-info">Kuulutusi ei leitud.</div></div> }
+</div>
+
+@{ var pages = (int)Math.Ceiling(Model.Result.Total / (double)Model.Result.PageSize); }
+@if (pages > 1)
+{
+    <nav class="mt-4"><ul class="pagination">
+        @for (var p = 1; p <= pages; p++)
+        {
+            <li class="page-item @(p == Model.Result.Page ? "active" : "")">
+                <a class="page-link" asp-page="/Listings/Index" asp-route-MinPrice="@Model.MinPrice" asp-route-MaxPrice="@Model.MaxPrice" asp-route-Rooms="@Model.Rooms" asp-route-District="@Model.District" asp-route-Sort="@Model.Sort" asp-route-PageNo="@p">@p</a>
+            </li>
+        }
+    </ul></nav>
+}
+

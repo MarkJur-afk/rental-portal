@@ -1,0 +1,20 @@
+@page
+@model RentalPortal.Api.Pages.Admin.IndexModel
+@{ ViewData["Title"] = "Admin"; }
+<h1 class="h3 mb-3">Administreerimine</h1>
+<h2 class="h5">Kasutajad</h2>
+<div class="table-responsive bg-body rounded shadow-sm mb-4"><table class="table mb-0 align-middle"><thead><tr><th>E-post</th><th>Nimi</th><th>Rollid</th><th></th></tr></thead><tbody>
+@foreach (var u in Model.Users)
+{
+    <tr><td>@u.Email</td><td>@u.Name</td><td>@u.Roles</td><td class="text-end">
+        <form method="post" asp-page-handler="ToggleLock" asp-route-id="@u.Id"><button class="btn btn-sm @(u.Locked ? "btn-warning" : "btn-outline-secondary")">@(u.Locked ? "Ava konto" : "Lukusta")</button></form></td></tr>
+}
+</tbody></table></div>
+<h2 class="h5">Kuulutused</h2>
+<div class="table-responsive bg-body rounded shadow-sm"><table class="table mb-0 align-middle"><thead><tr><th>Pealkiri</th><th>Üürileandja</th><th>Hind</th><th></th></tr></thead><tbody>
+@foreach (var l in Model.Listings)
+{
+    <tr><td><a href="/Listings/Details/@l.Id">@l.Title</a></td><td>@l.LandlordName</td><td>@l.Price.ToString("0") €</td><td class="text-end">
+        <form method="post" asp-page-handler="DeleteListing" asp-route-id="@l.Id" onsubmit="return confirm('Eemaldada?')"><button class="btn btn-sm btn-outline-danger">Eemalda</button></form></td></tr>
+}
+</tbody></table></div>

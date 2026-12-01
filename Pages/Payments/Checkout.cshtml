@@ -1,0 +1,57 @@
+@page "{id:int}"
+@model RentalPortal.Api.Pages.Payments.CheckoutModel
+@{ ViewData["Title"] = "Korteri üürimine"; var q = Model.Quote; var l = Model.Listing; }
+<h1 class="h3 mb-3">Korteri üürimine</h1>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-3" id="sum" data-rent="@q.MonthlyRent.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-disc="@q.DiscountPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+            <h2 class="h5"><a href="/Listings/Details/@l.Id">@l.Title</a></h2>
+            <div class="text-muted small mb-3">@l.District, @l.Address · @l.Rooms tuba · @l.AreaM2.ToString("0.#") m²</div>
+            <table class="table table-sm mb-0">
+                <tr><td>Üür kuus</td><td class="text-end">@q.MonthlyRent.ToString("0.00") €</td></tr>
+                <tr><td>Kuid</td><td class="text-end" id="sMonths">@Model.Rent.Months</td></tr>
+                <tr><td>Vahesumma</td><td class="text-end" id="sSub">@((q.MonthlyRent * Model.Rent.Months).ToString("0.00")) €</td></tr>
+                @if (q.IsFirstRental)
+                {
+                    <tr class="text-success"><td>🎁 Uue kasutaja soodustus @q.DiscountPercent.ToString("0")%</td><td class="text-end" id="sDisc">−@((q.MonthlyRent * Model.Rent.Months * q.DiscountPercent / 100).ToString("0.00")) €</td></tr>
+                }
+                <tr class="fw-bold"><td>Kokku</td><td class="text-end" id="sTotal">@((q.MonthlyRent * Model.Rent.Months * (100 - q.DiscountPercent) / 100).ToString("0.00")) €</td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <form method="post" class="card p-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row g-3">
+                <div class="col-6"><label class="form-label">Sissekolimine</label><input class="form-control" type="date" asp-for="Rent.StartDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" /><span class="text-danger" asp-validation-for="Rent.StartDate"></span></div>
+                <div class="col-6"><label class="form-label">Üüriperiood</label>
+                    <select class="form-select" asp-for="Rent.Months" id="months">
+                        @for (var m = 1; m <= 12; m++) { <option value="@m">@m @(m == 1 ? "kuu" : "kuud")</option> }
+                    </select></div>
+                <div class="col-12"><label class="form-label">Kaardiomanik</label><input class="form-control" asp-for="Rent.CardHolder" autocomplete="cc-name" /></div>
+                <div class="col-12"><label class="form-label">Kaardi number</label><input class="form-control" asp-for="Rent.CardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" /></div>
+                <div class="col-6"><label class="form-label">Kehtib kuni (KK/AA)</label><input class="form-control" asp-for="Rent.Expiry" autocomplete="cc-exp" placeholder="12/30" /></div>
+                <div class="col-6"><label class="form-label">CVC</label><input class="form-control" asp-for="Rent.Cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" /></div>
+            </div>
+            <div class="form-text my-2">Demo-makse: päris raha ei võeta. Testkaart 4242 4242 4242 4242 (mis tahes tulevane kuupäev ja CVC). Kaart 4000 0000 0000 0002 lükatakse tagasi. Kaardi numbrit ei salvestata.</div>
+            <button class="btn btn-primary btn-lg" id="payBtn">Maksa ja rendi</button>
+            <a class="btn btn-link" href="/Listings/Details/@l.Id">Tagasi kuulutuse juurde</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+<script>
+    // live total when the number of months changes (server recalculates on submit)
+    const box = document.getElementById('sum'), rent = parseFloat(box.dataset.rent), disc = parseFloat(box.dataset.disc);
+    const fmt = n => n.toFixed(2) + ' €';
+    function recalc() {
+        const m = parseInt(document.getElementById('months').value), sub = rent * m, d = Math.round(sub * disc) / 100;
+        document.getElementById('sMonths').textContent = m;
+        document.getElementById('sSub').textContent = fmt(sub);
+        const sd = document.getElementById('sDisc'); if (sd) sd.textContent = '−' + fmt(d);
+        document.getElementById('sTotal').textContent = fmt(sub - d);
+        document.getElementById('payBtn').textContent = 'Maksa ' + fmt(sub - d) + ' ja rendi';
+    }
+    document.getElementById('months').addEventListener('change', recalc); recalc();
+</script>
+}
