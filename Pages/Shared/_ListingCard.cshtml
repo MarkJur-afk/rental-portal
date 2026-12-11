@@ -8,7 +8,7 @@
         <div class="ph">
             @if (Model.Images.Count > 0) { <img class="card-img-top thumb" src="@Model.Images[0].Url" alt="" loading="lazy" /> }
             else { <div class="card-img-top thumb d-flex align-items-center justify-content-center text-muted">pilt puudub</div> }
-            @if (disc >= 5) { <span class="hot-badge">🔥 −@disc%</span> }
+            @if (disc >= 5) { <span class="hot-badge">−@disc%</span> }
             <span class="price-tag">@Model.Price.ToString("#,0") €</span>
         </div>
         <div class="card-body">
@@ -20,7 +20,7 @@
         {
             <div class="card-footer bg-body">
                 <form method="post" asp-page-handler="Favorite" asp-route-id="@Model.Id" asp-route-add="@(!favs!.Contains(Model.Id))">
-                    <button class="btn btn-sm @(favs!.Contains(Model.Id) ? "btn-danger" : "btn-outline-danger")">@(favs.Contains(Model.Id) ? "♥ Eemalda lemmikutest" : "♡ Lemmikuks")</button>
+                    <button class="btn btn-sm @(favs!.Contains(Model.Id) ? "btn-danger" : "btn-outline-danger")">@(favs.Contains(Model.Id) ? "Eemalda lemmikutest" : "Lemmikuks")</button>
                 </form>
             </div>
         }

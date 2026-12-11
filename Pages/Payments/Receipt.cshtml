@@ -19,7 +19,7 @@
         <thead><tr><th>Kirjeldus</th><th class="text-end">Summa</th></tr></thead>
         <tbody>
             <tr><td>Üür @p.MonthlyRent.ToString("0.00") € × @p.Months kuud</td><td class="text-end">@((p.MonthlyRent * p.Months).ToString("0.00")) €</td></tr>
-            @if (p.DiscountAmount > 0) { <tr class="text-success"><td>🎁 Uue kasutaja soodustus</td><td class="text-end">−@p.DiscountAmount.ToString("0.00") €</td></tr> }
+            @if (p.DiscountAmount > 0) { <tr class="text-success"><td>Uue kasutaja soodustus</td><td class="text-end">−@p.DiscountAmount.ToString("0.00") €</td></tr> }
             <tr class="fw-bold"><td>Kokku</td><td class="text-end">@p.Amount.ToString("0.00") €</td></tr>
         </tbody>
     </table>

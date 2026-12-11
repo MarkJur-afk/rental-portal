@@ -8,7 +8,7 @@
 }
 <section class="hero-home">
     <div>
-        <h1>🔥 Kuumad pakkumised</h1>
+        <h1>Kuumad pakkumised</h1>
         <p class="lead mb-3">Kõige kuumemad üüripakkumised Tallinnas ühes kohas</p>
         <form method="get" action="/Listings" class="quick-search">
             <select class="form-select" name="District"><option value="">Linnaosa</option>@foreach (var d in Model.DistrictNames) { <option>@d</option> }</select>
@@ -23,7 +23,7 @@
 @if (Model.Deal is { } d0)
 {
     <section class="deal">
-        <a class="deal-img" href="/Listings/Details/@d0.Id"><img src="@d0.Images[0].Url" alt="@d0.Title" /><span class="hot-badge">🔥 −@Model.Discounts[d0.Id]%</span></a>
+        <a class="deal-img" href="/Listings/Details/@d0.Id"><img src="@d0.Images[0].Url" alt="@d0.Title" /><span class="hot-badge">−@Model.Discounts[d0.Id]%</span></a>
         <div class="deal-body">
             <span class="sticker">Päeva pakkumine</span>
             <h2 class="mt-3">@d0.Title</h2>
@@ -35,7 +35,7 @@
     </section>
 }
 
-<div class="rail-head"><h2>🔥 Kuumad pakkumised</h2><a href="/Listings?Sort=ppm2Asc">Vaata kõiki →</a></div>
+<div class="rail-head"><h2>Kuumad pakkumised</h2><a href="/Listings?Sort=ppm2Asc">Vaata kõiki →</a></div>
 <div class="row g-3">@foreach (var l in Model.Hot) { <partial name="_ListingCard" model="l" view-data="ViewData" /> }</div>
 
 <div class="rail-head"><h2>Soodsaimad</h2><a href="/Listings?Sort=priceAsc">Vaata kõiki →</a></div>

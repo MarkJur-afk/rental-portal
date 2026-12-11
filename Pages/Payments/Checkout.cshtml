@@ -13,7 +13,7 @@
                 <tr><td>Vahesumma</td><td class="text-end" id="sSub">@((q.MonthlyRent * Model.Rent.Months).ToString("0.00")) €</td></tr>
                 @if (q.IsFirstRental)
                 {
-                    <tr class="text-success"><td>🎁 Uue kasutaja soodustus @q.DiscountPercent.ToString("0")%</td><td class="text-end" id="sDisc">−@((q.MonthlyRent * Model.Rent.Months * q.DiscountPercent / 100).ToString("0.00")) €</td></tr>
+                    <tr class="text-success"><td>Uue kasutaja soodustus @q.DiscountPercent.ToString("0")%</td><td class="text-end" id="sDisc">−@((q.MonthlyRent * Model.Rent.Months * q.DiscountPercent / 100).ToString("0.00")) €</td></tr>
                 }
                 <tr class="fw-bold"><td>Kokku</td><td class="text-end" id="sTotal">@((q.MonthlyRent * Model.Rent.Months * (100 - q.DiscountPercent) / 100).ToString("0.00")) €</td></tr>
             </table>

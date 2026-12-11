@@ -10,6 +10,8 @@ public static class Translations
     public static readonly Dictionary<string, (string Ru, string En)> Phrases = new()
     {
         ["kuulutust"] = ("объявлений", "listings"),
+        ["Tume"] = ("Тёмная", "Dark"),
+        ["Hele"] = ("Светлая", "Light"),
         ["Laekumised"] = ("Поступления", "Incoming payments"),
         ["Minu üürid"] = ("Мои аренды", "My rentals"),
         ["Laekumised üürilt"] = ("Поступления от аренды", "Rental income"),

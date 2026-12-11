@@ -138,3 +138,7 @@ a:hover { color: var(--ink); text-decoration-color: var(--ruby); }
   nav, footer, .alert, .toast-container { display: none !important; }
   .receipt { box-shadow: none !important; border: 1px solid #000 !important; }
 }
+
+/* theme button: text label instead of an emoji (shows the theme you switch to) */
+.btn-tool { font-weight: 700; padding: .25rem .7rem; }
+[data-bs-theme="dark"] .t-to-dark, :root:not([data-bs-theme="dark"]) .t-to-light { display: none; }
